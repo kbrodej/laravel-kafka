@@ -66,7 +66,7 @@ class Consumer implements MessageConsumer
     protected Timer $restartTimer;
     private Dispatcher $dispatcher;
 
-    public function __construct(private readonly Config $config, private readonly MessageDeserializer $deserializer, CommitterFactory $committerFactory = null)
+    public function __construct(private readonly Config $config, private readonly MessageDeserializer $deserializer, ?CommitterFactory $committerFactory = null)
     {
         $this->logger = app(Logger::class);
         $this->messageCounter = new MessageCounter($config->getMaxMessages());
@@ -309,7 +309,7 @@ class Consumer implements MessageConsumer
     }
 
     /** Send a message to the Dead Letter Queue. */
-    private function sendToDlq(Message $message, ?string $messageIdentifier = null, Throwable $throwable = null): void
+    private function sendToDlq(Message $message, ?string $messageIdentifier = null, ?Throwable $throwable = null): void
     {
         $topic = $this->producer->newTopic($this->config->getDlq());
 
@@ -334,7 +334,7 @@ class Consumer implements MessageConsumer
         }
     }
 
-    private function buildHeadersForDlq(Message $message, Throwable $throwable = null): array
+    private function buildHeadersForDlq(Message $message, ?Throwable $throwable = null): array
     {
         if (! $throwable instanceof Throwable) {
             return [];
